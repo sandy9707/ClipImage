@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Clipboard outline -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,28h36c3.3,0 6,2.7 6,6v42c0,3.3 -2.7,6 -6,6H36c-3.3,0 -6,-2.7 -6,-6V34c0,-3.3 2.7,-6 6,-6zM36,34v42h36V34H36z" />
+    <!-- Clipboard clip -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M45,22h18c1.65,0 3,1.35 3,3v5H42v-5c0,-1.65 1.35,-3 3,-3z" />
+    <!-- Image mountain & sun inside -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M41,68l10,-13 7,9 5,-6 9,10H41z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M62,47m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+</vector>

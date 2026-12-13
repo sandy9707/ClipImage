@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">ClipImage</string>
+    <string name="share_label">复制到剪贴板</string>
+    <string name="subtitle">剪贴板图片双向工具 · 本地无后台</string>
+    <string name="preview_empty">当前剪贴板中没有图片</string>
+    <string name="btn_input">Input · 从相册写入剪贴板</string>
+    <string name="btn_save">Save · 保存剪贴板图片到本地</string>
+    <string name="tip_share">提示：也可以在任意 App 中点击「分享」→ 选择「复制到剪贴板」或「ClipImage」，直接将图片写入剪贴板。</string>
+    <string name="toast_copied">已复制图片到剪贴板</string>
+    <string name="toast_copy_failed">复制失败：无法读取图片</string>
+    <string name="toast_saved">已保存到相册：Pictures/ClipImage</string>
+    <string name="toast_no_clipboard_image">当前剪贴板中没有可保存的图片</string>
+    <string name="toast_save_failed">保存失败，请检查权限或存储空间</string>
+</resources>
