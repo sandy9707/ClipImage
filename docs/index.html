@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipImage — 剪贴板图文双向工具</title>
+  <meta name="description" content="极简、无后台、零网络权限的 Android 剪贴板图文双向工具。支持分享/相册写图进剪贴板、剪贴板图片存相册、剪贴板文字自由框选与编辑写回。" />
+  <style>
+    :root {
+      --bg: #fbfbfd;
+      --surface: #ffffff;
+      --surface-alt: #f5f5f7;
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --border: rgba(0, 0, 0, 0.08);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Sticky Glass Nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: rgba(251, 251, 253, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(145deg, #1a73e8, #005ecb);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-cta {
+      background: var(--accent);
+      color: #fff !important;
+      padding: 6px 14px;
+      border-radius: 980px;
+      font-weight: 500;
+      transition: background 0.2s ease;
+    }
+
+    .nav-cta:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Hero */
+    .hero {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 84px 24px 56px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(0, 113, 227, 0.08);
+      padding: 5px 14px;
+      border-radius: 980px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 60px);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin-bottom: 20px;
+    }
+
+    .hero p {
+      font-size: clamp(17px, 2.2vw, 21px);
+      color: var(--text-secondary);
+      max-width: 680px;
+      margin: 0 auto 36px;
+      font-weight: 400;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 500;
+      padding: 14px 28px;
+      border-radius: 980px;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      font-size: 16px;
+      font-weight: 500;
+      padding: 14px 22px;
+      border-radius: 980px;
+    }
+
+    .btn-secondary:hover {
+      text-decoration: underline;
+    }
+
+    .meta-note {
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Bento Grid */
+    .section {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 24px 24px 64px;
+    }
+
+    .section-title {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .section-sub {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 16px;
+      margin-bottom: 36px;
+    }
+
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 720px) {
+      .bento {
+        grid-template-columns: 1fr;
+      }
+      .nav-links .hide-mobile {
+        display: none;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
+    }
+
+    .card-dark {
+      background: #1d1d1f;
+      color: #f5f5f7;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .card-dark .card-desc {
+      color: #a1a1a6;
+    }
+
+    .card-tag {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .card-dark .card-tag {
+      color: #64d2ff;
+    }
+
+    .card h3 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .card-desc {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Privacy Strip */
+    .privacy-strip {
+      background: var(--surface-alt);
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 720px) {
+      .privacy-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat h4 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .stat p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 24px 48px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    footer a {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-icon">C</div>
+        <span>ClipImage</span>
+      </div>
+      <nav class="nav-links">
+        <a class="hide-mobile" href="#features">核心功能</a>
+        <a class="hide-mobile" href="#privacy">隐私安全</a>
+        <a class="hide-mobile" href="https://github.com/sandy9707/ClipImage" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav-cta" href="https://github.com/sandy9707/ClipImage/releases/latest/download/ClipImage-v1.1.0.apk">下载 APK</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="eyebrow">Android 8.0+ · 开源免费 · v1.1.0</span>
+      <h1>剪贴板图文双向桥接，<br />本该如此简单。</h1>
+      <p>
+        专为跨屏输入法与手机日常使用打造。打通「分享 / 相册写入剪贴板」与「剪贴板图片一键存本地」，同时支持剪贴板文字自由框选与编辑写回。
+      </p>
+      <div class="cta-group">
+        <a class="btn-primary" href="https://github.com/sandy9707/ClipImage/releases/latest/download/ClipImage-v1.1.0.apk">
+          立即下载安装包（APK）
+        </a>
+        <a class="btn-secondary" href="https://github.com/sandy9707/ClipImage/releases" target="_blank" rel="noopener">
+          查看全部版本 &rsaquo;
+        </a>
+      </div>
+      <div class="meta-note">版本 v1.1.0 · 约 5.7 MB · 无需注册，下载即可安装</div>
+    </section>
+
+    <section class="section" id="features">
+      <h2 class="section-title">为真实痛点而生</h2>
+      <p class="section-sub">解决微信与 QQ 粘贴体验差异、手机截图默认不进剪贴板等高频问题</p>
+
+      <div class="bento">
+        <article class="card">
+          <div class="card-tag">Input &amp; Share</div>
+          <h3>分享或选图，毫秒级写入剪贴板</h3>
+          <p class="card-desc">
+            在任意 App 点击「分享」选择 ClipImage，或打开软件点击 <strong>Input</strong> 从相册选图。采用 64 KB 流式直拷写入本地 <code>FileProvider</code>，不阻塞界面、不掉临时授权。
+          </p>
+        </article>
+
+        <article class="card card-dark">
+          <div class="card-tag">Save to Gallery</div>
+          <h3>剪贴板图片，一键存回本地相册</h3>
+          <p class="card-desc">
+            遇到 QQ 等不支持直接粘贴剪贴板图片的应用时，打开 ClipImage 点击 <strong>Save</strong>，直接将剪贴板图片保存到相册 <code>Pictures/ClipImage</code>，Android 10+ 零权限完成。
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">Unified View</div>
+          <h3>图文统一视图，实时监听自动刷新</h3>
+          <p class="card-desc">
+            系统剪贴板只有一个，界面也只有一个统一卡片。前台实时监听剪贴板变化，电脑同步过来的文字或图片自动刷新，右上角亦配有手动「刷新」按钮。
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">Select &amp; Edit</div>
+          <h3>文字自由框选，收起键盘自动写回</h3>
+          <p class="card-desc">
+            展示态像手机网页一样长按自由框选其中任意片段；轻点即可进入编辑，修改完成后收起键盘或点击完成，自动写回剪贴板并同步到电脑。
+          </p>
+        </article>
+      </div>
+
+      <div class="privacy-strip" id="privacy">
+        <div class="stat">
+          <h4>0 网络权限</h4>
+          <p>Manifest 未声明 <code>INTERNET</code> 权限，纯本地运行，绝不上传任何图文。</p>
+        </div>
+        <div class="stat">
+          <h4>0 后台常驻</h4>
+          <p>无后台服务、无无障碍监听、不偷跑流量，不抢占电脑剪贴板状态。</p>
+        </div>
+        <div class="stat">
+          <h4>MIT 开源</h4>
+          <p>完整 Kotlin 源码托管于 GitHub，干净透明，可自行编译审计。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      ClipImage · 基于 MIT 协议开源 ·
+      <a href="https://github.com/sandy9707/ClipImage" target="_blank" rel="noopener">GitHub 仓库</a> ·
+      <a href="https://apps.yeyeziblog.eu.org" target="_blank" rel="noopener">APP Vault 目录</a>
+    </p>
+  </footer>
+</body>
+</html>

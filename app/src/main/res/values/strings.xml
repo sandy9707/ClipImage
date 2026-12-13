@@ -1,8 +1,14 @@
 <resources>
     <string name="app_name">ClipImage</string>
     <string name="share_label">复制到剪贴板</string>
-    <string name="subtitle">剪贴板图片双向工具 · 本地无后台</string>
-    <string name="preview_empty">当前剪贴板中没有图片</string>
+    <string name="subtitle">剪贴板图文双向工具 · 本地无后台</string>
+    <string name="clipboard_section_title">当前剪贴板</string>
+    <string name="clipboard_empty">剪贴板为空（点击可输入文字，或从下方导入图片）</string>
+    <string name="text_edit_hint">在此编辑文字，收起键盘或点击完成将自动写回剪贴板</string>
+    <string name="btn_edit_text">编辑文字</string>
+    <string name="btn_refresh">刷新</string>
+    <string name="btn_done_text">完成并写回</string>
+    <string name="toast_text_copied">已将文字写回剪贴板</string>
     <string name="btn_input">Input · 从相册写入剪贴板</string>
     <string name="btn_save">Save · 保存剪贴板图片到本地</string>
     <string name="tip_share">提示：也可以在任意 App 中点击「分享」→ 选择「复制到剪贴板」或「ClipImage」，直接将图片写入剪贴板。</string>

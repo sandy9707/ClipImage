@@ -28,6 +28,7 @@ class ShareReceiverActivity : AppCompatActivity() {
         ioExecutor.execute {
             val result = ClipboardImageHelper.copyImageUriToClipboard(this, incomingUri)
             mainHandler.post {
+                if (isFinishing || isDestroyed) return@post
                 val toastRes = if (result is ClipboardImageHelper.CopyResult.Success) {
                     R.string.toast_copied
                 } else {
