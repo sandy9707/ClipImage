@@ -42,7 +42,7 @@
 ## 下载与安装（Download）
 
 - **普通用户推荐（官方下载页）**：https://sandy9707.github.io/ClipImage/
-- **GitHub Releases**：前往 [Releases](../../releases) 下载最新 `ClipImage-v1.1.0.apk`（支持 Android 8.0 / API 26 及以上设备）。
+- **GitHub Releases**：前往 [Releases](../../releases) 下载最新 `ClipImage-v1.1.1.apk`（支持 Android 8.0 / API 26 及以上设备）。
 
 ---
 

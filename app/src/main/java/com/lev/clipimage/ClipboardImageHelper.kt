@@ -61,11 +61,17 @@ object ClipboardImageHelper {
         data object Empty : ClipboardSnapshot()
     }
 
-    /**
-     * Streams the image directly to private storage (O(64KB) memory), validates headers,
-     * and writes a FileProvider URI to the system clipboard with minimal latency.
-     */
-    fun copyImageUriToClipboard(context: Context, sourceUri: Uri): CopyResult {
+    data class PreparedImage(
+        val file: File,
+        val contentUri: Uri,
+        val width: Int,
+        val height: Int,
+        val mimeType: String,
+        val sizeBytes: Long,
+        val elapsedMs: Long
+    )
+
+    fun prepareImageFile(context: Context, sourceUri: Uri): PreparedImage? {
         val startMs = SystemClock.elapsedRealtime()
         val outDir = File(context.filesDir, CLIPBOARD_OUT_DIR).apply { mkdirs() }
         val tempFile = File(outDir, "clip_${System.currentTimeMillis()}.tmp")
@@ -89,7 +95,7 @@ object ClipboardImageHelper {
                         totalBytes += read
                         if (totalBytes > MAX_IMAGE_BYTES) {
                             tempFile.delete()
-                            return CopyResult.Failure("图片超过 50MB 限制")
+                            return null
                         }
                         output.write(buffer, 0, read)
                     }
@@ -97,19 +103,19 @@ object ClipboardImageHelper {
                 }
             } ?: run {
                 tempFile.delete()
-                return CopyResult.Failure("无法读取该图片")
+                return null
             }
 
             if (totalBytes == 0L) {
                 tempFile.delete()
-                return CopyResult.Failure("图片内容为空")
+                return null
             }
 
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(tempFile.absolutePath, bounds)
             if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
                 tempFile.delete()
-                return CopyResult.Failure("不是有效的图片文件")
+                return null
             }
 
             val mime = resolveMimeType(
@@ -122,7 +128,7 @@ object ClipboardImageHelper {
             val finalFile = File(outDir, "clip_${System.currentTimeMillis()}.$ext")
             if (!tempFile.renameTo(finalFile)) {
                 tempFile.delete()
-                return CopyResult.Failure("无法保存临时图片")
+                return null
             }
 
             val contentUri = FileProvider.getUriForFile(
@@ -130,13 +136,10 @@ object ClipboardImageHelper {
                 "${context.packageName}.fileprovider",
                 finalFile
             )
-            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            clipboard.setPrimaryClip(ClipData.newUri(context.contentResolver, "Image", contentUri))
-
             val elapsedMs = SystemClock.elapsedRealtime() - startMs
             cleanupOldTempFiles(outDir, keepFile = finalFile)
 
-            CopyResult.Success(
+            PreparedImage(
                 file = finalFile,
                 contentUri = contentUri,
                 width = bounds.outWidth,
@@ -145,8 +148,36 @@ object ClipboardImageHelper {
                 sizeBytes = totalBytes,
                 elapsedMs = elapsedMs
             )
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             tempFile.delete()
+            null
+        }
+    }
+
+    fun commitPreparedImageToClipboard(context: Context, prepared: PreparedImage) {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newUri(context.contentResolver, "Image", prepared.contentUri))
+    }
+
+    /**
+     * Streams the image directly to private storage (O(64KB) memory), validates headers,
+     * and writes a FileProvider URI to the system clipboard with minimal latency.
+     */
+    fun copyImageUriToClipboard(context: Context, sourceUri: Uri): CopyResult {
+        val prepared = prepareImageFile(context, sourceUri)
+            ?: return CopyResult.Failure("无法读取或解析该图片")
+        return try {
+            commitPreparedImageToClipboard(context, prepared)
+            CopyResult.Success(
+                file = prepared.file,
+                contentUri = prepared.contentUri,
+                width = prepared.width,
+                height = prepared.height,
+                mimeType = prepared.mimeType,
+                sizeBytes = prepared.sizeBytes,
+                elapsedMs = prepared.elapsedMs
+            )
+        } catch (e: Exception) {
             CopyResult.Failure(e.message ?: "写入剪贴板失败")
         }
     }
